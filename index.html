@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>研究用ミニSNS 実験プロトタイプ</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Hypothesis Testing SNS</p>
+        <h1>政治情報影響測定用ミニSNS</h1>
+      </div>
+      <button id="logoutButton" class="secondary hidden" type="button">ログアウト</button>
+    </header>
+
+    <main>
+      <section class="notice" aria-labelledby="safety-title">
+        <h2 id="safety-title">研究安全設計</h2>
+        <p>
+          このプロトタイプは仮説検証用です。メールアドレスとパスワードはブラウザ内でハッシュ化し、
+          平文の個人情報を保存しません。投稿・閲覧・反応・滞在時間は匿名化されたユーザーID単位で記録します。
+        </p>
+      </section>
+
+      <section id="authPanel" class="grid two-columns" aria-label="認証フォーム">
+        <form id="registerForm" class="card">
+          <h2>ユーザー登録</h2>
+          <label>ユーザーID<input name="userId" required autocomplete="username" /></label>
+          <label>名前<input name="displayName" required autocomplete="name" /></label>
+          <label>メールアドレス<input name="email" type="email" required autocomplete="email" /></label>
+          <label>パスワード<input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
+          <label>年齢<input name="age" type="number" min="18" max="120" required /></label>
+          <label>性別
+            <select name="gender" required>
+              <option value="">選択してください</option>
+              <option>女性</option><option>男性</option><option>ノンバイナリー</option><option>回答しない</option><option>自由記述</option>
+            </select>
+          </label>
+          <label>政治的立場
+            <input name="politicalPosition" list="positions" required placeholder="例: 中道、保守、リベラル、未定" />
+            <datalist id="positions"><option value="保守"><option value="リベラル"><option value="中道"><option value="無党派"><option value="未定"></datalist>
+          </label>
+          <button type="submit">登録して参加</button>
+        </form>
+
+        <form id="loginForm" class="card">
+          <h2>ログイン</h2>
+          <label>ユーザーID<input name="userId" required autocomplete="username" /></label>
+          <label>パスワード<input name="password" type="password" required autocomplete="current-password" /></label>
+          <button type="submit">ログイン</button>
+          <p id="authMessage" role="status"></p>
+        </form>
+      </section>
+
+      <section id="appPanel" class="hidden">
+        <div class="grid dashboard">
+          <aside class="card controls">
+            <h2>実験条件</h2>
+            <p id="assignment"></p>
+            <label>群
+              <select id="groupSelect"><option value="control">対照群</option><option value="experiment">実験群</option></select>
+            </label>
+            <label>反対意見の露出量
+              <select id="opposingExposure"><option value="low">少ない</option><option value="medium">中程度</option><option value="high">多い</option></select>
+            </label>
+            <label><input id="misinfoWarning" type="checkbox" /> デマ警告を表示</label>
+            <label>おすすめアルゴリズムの偏り
+              <select id="algorithmBias"><option value="balanced">バランス型</option><option value="echo">同意見優先</option><option value="counter">反対意見優先</option></select>
+            </label>
+            <button id="saveConditions" class="secondary" type="button">条件を保存</button>
+            <button id="exportLog" class="secondary" type="button">ログをJSONで出力</button>
+          </aside>
+
+          <section class="card composer">
+            <h2>投稿</h2>
+            <textarea id="postText" rows="4" placeholder="研究用の短い投稿を作成"></textarea>
+            <button id="postButton" type="button">投稿する</button>
+          </section>
+
+          <section class="card survey">
+            <h2>信頼度・最終判断</h2>
+            <label>現在見た情報への信頼度: <span id="trustValue">50</span>
+              <input id="trustRating" type="range" min="0" max="100" value="50" />
+            </label>
+            <label>最終判断<textarea id="finalDecision" rows="3" placeholder="判断・投票意向・保留など"></textarea></label>
+            <button id="saveSurvey" type="button">評価を保存</button>
+          </section>
+        </div>
+
+        <section class="grid two-columns content-area">
+          <div class="card">
+            <h2>タイムライン</h2>
+            <div id="timeline" class="timeline"></div>
+          </div>
+          <div class="card">
+            <h2>収集データ概要</h2>
+            <pre id="metrics"></pre>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <template id="postTemplate">
+      <article class="post" tabindex="0">
+        <div class="post-meta"></div>
+        <p class="post-body"></p>
+        <p class="warning hidden">⚠️ 未確認情報の可能性があります。複数ソースで確認してください。</p>
+        <div class="actions">
+          <button data-action="like" type="button">いいね</button>
+          <button data-action="repost" type="button">リポスト</button>
+          <button data-action="comment" type="button">コメント</button>
+          <button data-action="follow" type="button">フォロー</button>
+        </div>
+      </article>
+    </template>
+    <script src="app.js"></script>
+  </body>
+</html>
